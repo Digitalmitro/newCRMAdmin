@@ -6,6 +6,16 @@ function Concern() {
   const token = localStorage.getItem("token");
 
  
+ // ActualPunchIn/Out hold the employee's IST wall-clock time: an ISO string
+ // whose clock fields are that time (web forms) or "HH:mm" (app).
+ const wallTime = (v) => {
+    if (!v) return null;
+    const m = String(v).match(/T(\d{2}):(\d{2})/) || String(v).match(/^(\d{1,2}):(\d{2})$/);
+    if (!m) return String(v);
+    const h = Number(m[1]);
+    return `${h % 12 || 12}:${m[2]} ${h >= 12 ? "PM" : "AM"}`;
+  };
+
  const getAllConcerns = async () => {
     const response = await fetch(
       `${import.meta.env.VITE_BACKEND_API}/concern/all`,
@@ -92,6 +102,7 @@ function Concern() {
               <th className="p-2 border border-gray-300">Date</th>
               <th className="p-2 border border-gray-300">Message</th>
               <th className="p-2 border border-gray-300">Message Type</th>
+              <th className="p-2 border border-gray-300">Requested Time</th>
               <th className="p-2 border border-gray-300">Status</th>
               <th className="p-2 border border-gray-300">Action</th>
             </tr>
@@ -114,6 +125,16 @@ function Concern() {
                 <td className="p-2 border border-gray-300">{con?.message}</td>
                 <td className="p-2 border border-gray-300">
                   {con?.concernType}
+                </td>
+                <td className="p-2 border border-gray-300 whitespace-nowrap">
+                  {wallTime(con?.ActualPunchIn) || wallTime(con?.ActualPunchOut) ? (
+                    <>
+                      <div>In: {wallTime(con?.ActualPunchIn) || "-"}</div>
+                      <div>Out: {wallTime(con?.ActualPunchOut) || "-"}</div>
+                    </>
+                  ) : (
+                    "-"
+                  )}
                 </td>
                 <td className="p-2 border border-gray-300 font-semibold">
                   <span
